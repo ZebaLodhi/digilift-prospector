@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DigiLift Prospector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sage: #4a7c59;
+    --sage-light: #e8f0eb;
+    --sage-mid: #a8c8b0;
+    --ink: #1a1f1c;
+    --ink-mid: #4a5250;
+    --ink-light: #8a9490;
+    --cream: #f7f5f0;
+    --white: #ffffff;
+    --border: #ddd9d0;
+    --amber: #c8862a;
+    --red: #c0392b;
+    --radius: 10px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* Header */
+  .header {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 0 2rem;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo { font-family: 'DM Serif Display', serif; font-size: 20px; letter-spacing: 0.02em; color: var(--cream); }
+  .logo span { color: var(--sage-mid); }
+  .header-right { font-size: 12px; color: var(--ink-light); }
+
+  /* Layout */
+  .main { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  /* Steps nav */
+  .steps-nav {
+    display: flex;
+    gap: 0;
+    margin-bottom: 2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--white);
+  }
+  .step-tab {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-light);
+    border-right: 1px solid var(--border);
+    background: var(--white);
+    cursor: default;
+    transition: background 0.2s;
+  }
+  .step-tab:last-child { border-right: none; }
+  .step-tab.active { background: var(--ink); color: var(--cream); }
+  .step-tab.done { background: var(--sage-light); color: var(--sage); }
+  .step-tab .step-num { display: block; font-size: 10px; margin-bottom: 2px; opacity: 0.7; }
+
+  /* Cards */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card-title { font-family: 'DM Serif Display', serif; font-size: 18px; margin-bottom: 0.5rem; }
+  .card-sub { font-size: 13px; color: var(--ink-mid); margin-bottom: 1.25rem; line-height: 1.5; }
+
+  /* Form elements */
+  label { display: block; font-size: 12px; font-weight: 500; color: var(--ink-mid); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+  input, textarea {
+    width: 100%;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--cream);
+    outline: none;
+    transition: border-color 0.15s;
+    margin-bottom: 1rem;
+  }
+  input:focus, textarea:focus { border-color: var(--sage); background: var(--white); }
+  input[type="password"] { letter-spacing: 0.1em; }
+  textarea { resize: vertical; min-height: 90px; }
+  .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 0.6rem 1.25rem;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--ink); color: var(--cream); }
+  .btn-primary:hover:not(:disabled) { background: #2d3632; }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-sage { background: var(--sage); color: white; }
+  .btn-sage:hover:not(:disabled) { background: #3d6b4a; }
+  .btn-sage:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-ghost { background: transparent; color: var(--ink-mid); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--cream); }
+  .btn-sm { padding: 0.35rem 0.75rem; font-size: 12px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  /* Badges */
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 20px;
+    font-size: 11px; font-weight: 500;
+  }
+  .badge-green { background: var(--sage-light); color: var(--sage); }
+  .badge-amber { background: #fef3e2; color: var(--amber); }
+  .badge-red { background: #fdecea; color: var(--red); }
+  .badge-gray { background: #f0eeea; color: var(--ink-light); }
+
+  /* Daycare list */
+  .daycare-list { display: flex; flex-direction: column; gap: 10px; margin-top: 1rem; }
+  .daycare-row {
+    display: grid;
+    grid-template-columns: 20px 1fr auto;
+    gap: 12px;
+    align-items: start;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--cream);
+    transition: border-color 0.15s;
+  }
+  .daycare-row:hover { border-color: var(--sage-mid); }
+  .daycare-row.selected { border-color: var(--sage); background: var(--sage-light); }
+  .daycare-check { margin-top: 2px; accent-color: var(--sage); width: 15px; height: 15px; cursor: pointer; }
+  .daycare-name { font-weight: 500; font-size: 13px; }
+  .daycare-meta { font-size: 12px; color: var(--ink-mid); margin-top: 2px; }
+  .daycare-actions { display: flex; gap: 6px; align-items: center; }
+
+  /* Email preview */
+  .email-preview {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 1rem;
+  }
+  .email-header {
+    background: var(--cream);
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--ink-mid);
+  }
+  .email-header strong { color: var(--ink); }
+  .email-body { padding: 1rem; }
+  .email-body textarea {
+    margin: 0;
+    border: none;
+    background: transparent;
+    padding: 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ink);
+    min-height: 160px;
+  }
+  .email-body textarea:focus { background: transparent; border: none; }
+
+  /* Spinner */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--sage);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  /* Progress bar */
+  .progress-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin: 0.5rem 0; }
+  .progress-fill { height: 100%; background: var(--sage); border-radius: 2px; transition: width 0.4s; }
+
+  /* Status log */
+  .log {
+    background: var(--ink);
+    color: #a8d5b8;
+    border-radius: 8px;
+    padding: 1rem;
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    max-height: 200px;
+    overflow-y: auto;
+    margin-top: 1rem;
+  }
+  .log-line { display: block; }
+  .log-line.err { color: #f5a0a0; }
+  .log-line.ok { color: #a8d5b8; }
+  .log-line.info { color: #8ab4b8; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 1.5rem; right: 1.5rem;
+    background: var(--ink); color: var(--cream);
+    padding: 0.75rem 1.25rem; border-radius: 8px;
+    font-size: 13px; z-index: 999;
+    animation: slideIn 0.25s ease;
+    max-width: 320px;
+  }
+  .toast.success { background: var(--sage); }
+  .toast.error { background: var(--red); }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* Setup warning */
+  .setup-tip {
+    background: #fef9ec;
+    border: 1px solid #f0d58c;
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    font-size: 13px;
+    color: #7a5c1e;
+    margin-bottom: 1.25rem;
+  }
+  .setup-tip a { color: var(--amber); }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 1.25rem 0; }
+
+  /* Stat row */
+  .stat-row { display: flex; gap: 1.5rem; margin: 1rem 0; flex-wrap: wrap; }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--sage); display: block; }
+  .stat-label { font-size: 11px; color: var(--ink-light); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* Section header */
+  .section-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+  .section-hdr h3 { font-family: 'DM Serif Display', serif; font-size: 16px; }
+
+  /* Tabs inside a section */
+  .inner-tabs { display: flex; gap: 2px; margin-bottom: 1rem; }
+  .inner-tab { padding: 0.4rem 0.9rem; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; border: none; background: transparent; color: var(--ink-light); transition: all 0.15s; }
+  .inner-tab.active { background: var(--ink); color: white; }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 2.5rem 1rem; color: var(--ink-light); }
+  .empty-icon { font-size: 36px; margin-bottom: 0.5rem; opacity: 0.4; }
+
+  @media (max-width: 600px) {
+    .input-row { grid-template-columns: 1fr; }
+    .stat-row { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">Digi<span>Lift</span> <span style="font-family:'DM Sans';font-size:13px;font-weight:300;opacity:0.6;margin-left:4px;">Prospector</span></div>
+  <div class="header-right" id="headerStatus">Ready</div>
+</header>
+
+<main class="main">
+
+  <!-- Step Nav -->
+  <nav class="steps-nav" id="stepsNav">
+    <div class="step-tab active" id="tab0"><span class="step-num">Step 1</span>Setup</div>
+    <div class="step-tab" id="tab1"><span class="step-num">Step 2</span>Find Daycares</div>
+    <div class="step-tab" id="tab2"><span class="step-num">Step 3</span>Draft Emails</div>
+    <div class="step-tab" id="tab3"><span class="step-num">Step 4</span>Send</div>
+  </nav>
+
+  <!-- STEP 0: Setup -->
+  <div id="step0">
+    <div class="card">
+      <div class="card-title">API Keys & Sender Info</div>
+      <div class="card-sub">These are stored only in your browser session — never sent anywhere except the respective APIs.</div>
+
+      <div class="setup-tip">
+        💡 <strong>Google Places API</strong> — free for ~1,000 queries/month. Get one at <a href="https://console.cloud.google.com" target="_blank">console.cloud.google.com</a> → APIs → Places API (New). &nbsp;|&nbsp;
+        <strong>Anthropic API</strong> — needed to write personalized emails. Get one at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>.
+      </div>
+
+      <div class="input-row">
+        <div>
+          <label>Google Places API Key</label>
+          <input type="password" id="googleKey" placeholder="AIza..." autocomplete="off" />
+        </div>
+        <div>
+          <label>Anthropic API Key</label>
+          <input type="password" id="anthropicKey" placeholder="sk-ant-..." autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div style="font-family:'DM Serif Display';font-size:16px;margin-bottom:0.75rem;">Your Sender Profile</div>
+
+      <div class="input-row">
+        <div>
+          <label>Your Name</label>
+          <input type="text" id="senderName" value="Zeba Lodhi" />
+        </div>
+        <div>
+          <label>Your Email</label>
+          <input type="email" id="senderEmail" placeholder="zeba@digilift.ai" />
+        </div>
+      </div>
+      <div class="input-row">
+        <div>
+          <label>Agency Name</label>
+          <input type="text" id="agencyName" value="DigiLift" />
+        </div>
+        <div>
+          <label>Your Website</label>
+          <input type="text" id="agencyUrl" value="digilift.ai" />
+        </div>
+      </div>
+      <label>What you offer (for email context)</label>
+      <textarea id="offerBlurb" rows="3">We run Meta ad campaigns, social media management, and website design specifically for daycare and preschool centers — helping them fill enrollment faster and look professional online.</textarea>
+
+      <div class="btn-row" style="margin-top:0.5rem;">
+        <button class="btn btn-primary" onclick="saveSetup()">Save & Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1: Find Daycares -->
+  <div id="step1" style="display:none;">
+    <div class="card">
+      <div class="card-title">Find Daycares Near a Zip Code</div>
+      <div class="card-sub">Enter one or more zip codes (comma-separated). The tool will pull up to 20 daycare & preschool centers per zip from Google Places.</div>
+
+      <div class="input-row">
+        <div>
+          <label>Zip Code(s)</label>
+          <input type="text" id="zipCodes" placeholder="20147, 20148, 20166" value="20147, 20148" />
+        </div>
+        <div>
+          <label>Keywords (optional)</label>
+          <input type="text" id="keywords" placeholder="daycare, preschool, childcare" value="daycare preschool" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="searchBtn" onclick="searchDaycares()">Search Google Places</button>
+        <span id="searchStatus" style="font-size:12px;color:var(--ink-light);"></span>
+      </div>
+
+      <div id="searchLog" class="log" style="display:none;"></div>
+    </div>
+
+    <div id="resultsSection" style="display:none;">
+      <div class="card">
+        <div class="section-hdr">
+          <h3>Results</h3>
+          <div class="btn-row">
+            <button class="btn btn-ghost btn-sm" onclick="selectAll()">Select all</button>
+            <button class="btn btn-ghost btn-sm" onclick="selectNone()">Deselect all</button>
+          </div>
+        </div>
+
+        <div class="stat-row" id="statRow"></div>
+        <div class="daycare-list" id="daycareList"></div>
+
+        <div class="divider"></div>
+        <div class="btn-row">
+          <button class="btn btn-sage" id="toDraftBtn" onclick="goToDraft()">Draft Emails for Selected →</button>
+          <span style="font-size:12px;color:var(--ink-light);" id="selectedCount"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: Draft Emails -->
+  <div id="step2" style="display:none;">
+    <div class="card">
+      <div class="card-title">AI Email Drafting</div>
+      <div class="card-sub">Claude will write a personalized cold email for each selected daycare — referencing their name, location, and a detail from their listing. You can edit before sending.</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="draftBtn" onclick="draftAllEmails()">✦ Draft All Emails with AI</button>
+        <span style="font-size:12px;color:var(--ink-light);" id="draftStatus"></span>
+      </div>
+      <div id="draftProgress" style="display:none;margin-top:0.75rem;">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div id="progressLabel" style="font-size:12px;color:var(--ink-light);margin-top:4px;"></div>
+      </div>
+    </div>
+
+    <div id="emailsSection"></div>
+
+    <div id="readyToBtnRow" style="display:none;margin-top:0.5rem;">
+      <button class="btn btn-sage" onclick="goToSend()">Review & Send →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Send -->
+  <div id="step3" style="display:none;">
+    <div class="card">
+      <div class="card-title">Send Emails</div>
+      <div class="card-sub">Emails open in your default mail client pre-filled. Or copy to clipboard and paste into Gmail / Outlook. Direct SMTP send requires a backend server — this tool opens mailto links for now.</div>
+
+      <div class="setup-tip" style="background:#e8f5ec;border-color:#9fd4b0;color:#2d5c3a;">
+        ✓ <strong>Privacy note:</strong> No email is sent automatically. You control every send.
+      </div>
+
+      <div id="sendList"></div>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast" style="display:none;" class="toast"></div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+const S = {
+  googleKey: '', anthropicKey: '',
+  senderName: '', senderEmail: '', agencyName: '', agencyUrl: '', offerBlurb: '',
+  daycares: [],       // [{name, address, phone, website, rating, placeId, email, selected}]
+  emails: {},         // placeId → {to, subject, body}
+  currentStep: 0
+};
+
+function log(el, msg, type='info') {
+  const div = document.getElementById(el);
+  if (!div) return;
+  div.style.display = 'block';
+  const s = document.createElement('span');
+  s.className = 'log-line ' + type;
+  s.textContent = msg;
+  div.appendChild(s);
+  div.scrollTop = div.scrollHeight;
+}
+
+function toast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type;
+  t.style.display = 'block';
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.style.display = 'none', 3500);
+}
+
+function setTab(n) {
+  [0,1,2,3].forEach(i => {
+    const t = document.getElementById('tab'+i);
+    t.className = 'step-tab' + (i < n ? ' done' : i === n ? ' active' : '');
+  });
+  ['step0','step1','step2','step3'].forEach((id,i) => {
+    document.getElementById(id).style.display = i === n ? 'block' : 'none';
+  });
+  S.currentStep = n;
+}
+
+// ── Step 0: Setup ─────────────────────────────────────────────────────────
+function saveSetup() {
+  S.googleKey = document.getElementById('googleKey').value.trim();
+  S.anthropicKey = document.getElementById('anthropicKey').value.trim();
+  S.senderName = document.getElementById('senderName').value.trim();
+  S.senderEmail = document.getElementById('senderEmail').value.trim();
+  S.agencyName = document.getElementById('agencyName').value.trim();
+  S.agencyUrl = document.getElementById('agencyUrl').value.trim();
+  S.offerBlurb = document.getElementById('offerBlurb').value.trim();
+
+  if (!S.googleKey) { toast('Please enter your Google Places API key','error'); return; }
+  if (!S.anthropicKey) { toast('Please enter your Anthropic API key','error'); return; }
+  if (!S.senderEmail) { toast('Please enter your sender email','error'); return; }
+
+  toast('Setup saved ✓','success');
+  document.getElementById('headerStatus').textContent = S.senderName + ' · ' + S.agencyName;
+  setTab(1);
+}
+
+// ── Step 1: Search ─────────────────────────────────────────────────────────
+async function searchDaycares() {
+  const zipRaw = document.getElementById('zipCodes').value;
+  const keywords = document.getElementById('keywords').value.trim() || 'daycare';
+  const zips = zipRaw.split(',').map(z => z.trim()).filter(Boolean);
+  if (!zips.length) { toast('Enter at least one zip code','error'); return; }
+
+  const btn = document.getElementById('searchBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Searching...';
+  document.getElementById('searchLog').innerHTML = '';
+  S.daycares = [];
+
+  for (const zip of zips) {
+    log('searchLog', `→ Searching zip ${zip} for "${keywords}"...`);
+    const query = `${keywords} ${zip}`;
+    try {
+      const url = `https://places.googleapis.com/v1/places:searchText`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Goog-Api-Key': S.googleKey,
+          'X-Goog-FieldMask': 'places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.websiteUri,places.rating,places.id'
+        },
+        body: JSON.stringify({ textQuery: query, maxResultCount: 20 })
+      });
+      const data = await res.json();
+      if (data.error) {
+        log('searchLog', `✗ API error: ${data.error.message}`, 'err');
+        continue;
+      }
+      const places = data.places || [];
+      log('searchLog', `✓ Found ${places.length} results for zip ${zip}`, 'ok');
+      for (const p of places) {
+        const id = p.id || Math.random().toString(36).slice(2);
+        if (S.daycares.find(d => d.placeId === id)) continue;
+        S.daycares.push({
+          placeId: id,
+          name: p.displayName?.text || 'Unknown',
+          address: p.formattedAddress || '',
+          phone: p.nationalPhoneNumber || '',
+          website: p.websiteUri || '',
+          rating: p.rating || null,
+          email: '',
+          selected: true
+        });
+      }
+    } catch(e) {
+      log('searchLog', `✗ Network error for zip ${zip}: ${e.message}`, 'err');
+    }
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Search Google Places';
+
+  if (S.daycares.length === 0) {
+    toast('No results found. Check your API key and zip codes.','error');
+    return;
+  }
+
+  log('searchLog', `── Total: ${S.daycares.length} unique daycares found ──`, 'ok');
+  renderDaycareList();
+  document.getElementById('resultsSection').style.display = 'block';
+  updateSelectedCount();
+}
+
+function renderDaycareList() {
+  const container = document.getElementById('daycareList');
+  container.innerHTML = '';
+  S.daycares.forEach((d, i) => {
+    const row = document.createElement('div');
+    row.className = 'daycare-row' + (d.selected ? ' selected' : '');
+    row.id = 'row-' + i;
+    row.innerHTML = `
+      <input type="checkbox" class="daycare-check" ${d.selected ? 'checked' : ''} onchange="toggleSelect(${i}, this.checked)" />
+      <div>
+        <div class="daycare-name">${escHtml(d.name)}</div>
+        <div class="daycare-meta">
+          ${d.address ? '📍 ' + escHtml(d.address) + ' &nbsp;' : ''}
+          ${d.phone ? '📞 ' + escHtml(d.phone) + ' &nbsp;' : ''}
+          ${d.rating ? '⭐ ' + d.rating : ''}
+          ${d.website ? ' &nbsp;<a href="' + escHtml(d.website) + '" target="_blank" style="color:var(--sage);font-size:11px;">' + new URL(d.website).hostname + '</a>' : ''}
+        </div>
+      </div>
+      <div class="daycare-actions">
+        ${d.website ? '<span class="badge badge-green">Has website</span>' : '<span class="badge badge-gray">No website</span>'}
+      </div>
+    `;
+    container.appendChild(row);
+  });
+
+  // stat row
+  const sr = document.getElementById('statRow');
+  const withWeb = S.daycares.filter(d => d.website).length;
+  sr.innerHTML = `
+    <div class="stat"><span class="stat-num">${S.daycares.length}</span><span class="stat-label">Total found</span></div>
+    <div class="stat"><span class="stat-num">${withWeb}</span><span class="stat-label">Have websites</span></div>
+    <div class="stat"><span class="stat-num">${S.daycares.filter(d=>d.phone).length}</span><span class="stat-label">Have phone</span></div>
+  `;
+}
+
+function toggleSelect(i, val) {
+  S.daycares[i].selected = val;
+  const row = document.getElementById('row-' + i);
+  row.className = 'daycare-row' + (val ? ' selected' : '');
+  updateSelectedCount();
+}
+function selectAll() { S.daycares.forEach((_,i) => { S.daycares[i].selected = true; }); renderDaycareList(); updateSelectedCount(); }
+function selectNone() { S.daycares.forEach((_,i) => { S.daycares[i].selected = false; }); renderDaycareList(); updateSelectedCount(); }
+function updateSelectedCount() {
+  const n = S.daycares.filter(d => d.selected).length;
+  document.getElementById('selectedCount').textContent = n + ' selected';
+}
+
+function goToDraft() {
+  const n = S.daycares.filter(d => d.selected).length;
+  if (n === 0) { toast('Select at least one daycare','error'); return; }
+  setTab(2);
+  renderEmailSections();
+}
+
+// ── Step 2: Draft Emails ───────────────────────────────────────────────────
+function renderEmailSections() {
+  const container = document.getElementById('emailsSection');
+  container.innerHTML = '';
+  const selected = S.daycares.filter(d => d.selected);
+  selected.forEach(d => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.id = 'emailCard-' + d.placeId;
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+        <div>
+          <strong style="font-size:14px;">${escHtml(d.name)}</strong>
+          <span style="font-size:12px;color:var(--ink-light);margin-left:8px;">${escHtml(d.address)}</span>
+        </div>
+        <span class="badge badge-gray" id="emailStatus-${d.placeId}">Not drafted</span>
+      </div>
+      <div>
+        <label>To Email</label>
+        <input type="email" id="emailTo-${d.placeId}" placeholder="info@${d.website ? new URL(d.website).hostname : 'theirdaycare.com'}" style="margin-bottom:0.5rem;" />
+      </div>
+      <div id="emailPreview-${d.placeId}" style="display:none;">
+        <div class="email-preview">
+          <div class="email-header">
+            <strong>Subject:</strong> <span id="emailSubj-${d.placeId}"></span>
+          </div>
+          <div class="email-body">
+            <textarea id="emailBody-${d.placeId}" rows="8"></textarea>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:0.5rem;">
+          <button class="btn btn-ghost btn-sm" onclick="redraftEmail('${d.placeId}')">↺ Re-draft</button>
+          <button class="btn btn-ghost btn-sm" onclick="copyEmail('${d.placeId}')">Copy email</button>
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+async function draftAllEmails() {
+  const selected = S.daycares.filter(d => d.selected);
+  const btn = document.getElementById('draftBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Drafting...';
+
+  document.getElementById('draftProgress').style.display = 'block';
+  let done = 0;
+
+  for (const d of selected) {
+    document.getElementById('progressLabel').textContent = `Drafting email for ${d.name}... (${done+1}/${selected.length})`;
+    document.getElementById('progressFill').style.width = Math.round((done/selected.length)*100) + '%';
+    document.getElementById('emailStatus-' + d.placeId).textContent = 'Drafting...';
+    document.getElementById('emailStatus-' + d.placeId).className = 'badge badge-amber';
+
+    await draftEmail(d);
+    done++;
+  }
+
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressLabel').textContent = 'All done!';
+  btn.disabled = false;
+  btn.textContent = '✦ Re-draft All';
+  document.getElementById('readyToBtnRow').style.display = 'block';
+  toast(`${done} emails drafted ✓`, 'success');
+  buildSendList();
+}
+
+async function draftEmail(d) {
+  const prompt = `You are writing a short, warm, professional cold outreach email on behalf of ${S.senderName} from ${S.agencyName} (${S.agencyUrl}).
+
+About ${S.agencyName}: ${S.offerBlurb}
+
+Daycare to contact:
+- Name: ${d.name}
+- Address: ${d.address}
+- Phone: ${d.phone || 'not listed'}
+- Website: ${d.website || 'none listed'}
+- Rating: ${d.rating || 'unknown'}
+
+Write a personalized cold email from ${S.senderName} to the owner/director of ${d.name}. 
+
+Requirements:
+- 3–4 short paragraphs max
+- Start with something specific about their center (use their name, location, mention they serve families in that area)
+- Briefly explain what ${S.agencyName} does for childcare centers
+- Mention one concrete result or benefit (e.g. filling open spots, saving time on marketing)
+- End with a soft CTA — offer a free 20-min call, no pressure
+- Sign off as ${S.senderName}, ${S.agencyName}, ${S.agencyUrl}
+- Do NOT use generic openers like "I hope this email finds you well"
+- Tone: warm, direct, human — not salesy
+
+Also write a subject line. Return ONLY valid JSON in this format (no markdown):
+{"subject": "...", "body": "..."}`;
+
+  try {
+    const res = await fetch('/api/draft', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, apiKey: S.anthropicKey })
+    });
+
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    let text = data.content[0].text.trim();
+    text = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(text);
+
+    S.emails[d.placeId] = { subject: parsed.subject, body: parsed.body };
+
+    document.getElementById('emailSubj-' + d.placeId).textContent = parsed.subject;
+    document.getElementById('emailBody-' + d.placeId).value = parsed.body;
+    document.getElementById('emailPreview-' + d.placeId).style.display = 'block';
+    document.getElementById('emailStatus-' + d.placeId).textContent = 'Drafted ✓';
+    document.getElementById('emailStatus-' + d.placeId).className = 'badge badge-green';
+
+  } catch(e) {
+    document.getElementById('emailStatus-' + d.placeId).textContent = 'Error: ' + e.message.slice(0,40);
+    document.getElementById('emailStatus-' + d.placeId).className = 'badge badge-red';
+    console.error('Draft error for', d.name, e);
+  }
+}
+
+async function redraftEmail(placeId) {
+  const d = S.daycares.find(x => x.placeId === placeId);
+  if (!d) return;
+  document.getElementById('emailStatus-' + placeId).textContent = 'Re-drafting...';
+  document.getElementById('emailStatus-' + placeId).className = 'badge badge-amber';
+  await draftEmail(d);
+  buildSendList();
+}
+
+function copyEmail(placeId) {
+  const subj = document.getElementById('emailSubj-' + placeId)?.textContent || '';
+  const body = document.getElementById('emailBody-' + placeId)?.value || '';
+  navigator.clipboard.writeText(`Subject: ${subj}\n\n${body}`).then(() => toast('Copied to clipboard ✓','success'));
+}
+
+function goToSend() { buildSendList(); setTab(3); }
+
+// ── Step 3: Send ───────────────────────────────────────────────────────────
+function buildSendList() {
+  const container = document.getElementById('sendList');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const selected = S.daycares.filter(d => d.selected && S.emails[d.placeId]);
+  if (selected.length === 0) {
+    container.innerHTML = '<div class="empty"><div class="empty-icon">✉</div><p>No drafted emails yet. Go back to step 3 and draft first.</p></div>';
+    return;
+  }
+
+  selected.forEach(d => {
+    const email = S.emails[d.placeId];
+    const toEl = document.getElementById('emailTo-' + d.placeId);
+    const to = toEl ? toEl.value.trim() : '';
+    const bodyEl = document.getElementById('emailBody-' + d.placeId);
+    const body = bodyEl ? bodyEl.value : email.body;
+
+    const row = document.createElement('div');
+    row.className = 'card';
+    row.style.marginBottom = '10px';
+    row.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:14px;">${escHtml(d.name)}</strong>
+          <div style="font-size:12px;color:var(--ink-light);margin-top:2px;">📍 ${escHtml(d.address)}</div>
+          <div style="font-size:12px;color:var(--ink-mid);margin-top:4px;font-style:italic;">"${escHtml(email.subject)}"</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-sm" onclick="openMailto('${d.placeId}')">✉ Open in Mail</button>
+          <button class="btn btn-sage btn-sm" onclick="copyEmail('${d.placeId}')">Copy</button>
+        </div>
+      </div>
+      ${!to ? '<div style="font-size:12px;color:var(--amber);margin-top:8px;">⚠ No email address entered — go back to step 3 to add it, or open in mail and fill manually.</div>' : ''}
+    `;
+    container.appendChild(row);
+  });
+}
+
+function openMailto(placeId) {
+  const d = S.daycares.find(x => x.placeId === placeId);
+  const email = S.emails[placeId];
+  const toEl = document.getElementById('emailTo-' + placeId);
+  const to = toEl ? toEl.value.trim() : '';
+  const bodyEl = document.getElementById('emailBody-' + placeId);
+  const body = bodyEl ? bodyEl.value : email.body;
+
+  const params = new URLSearchParams({
+    subject: email.subject,
+    body: body,
+    from: S.senderEmail
+  });
+  window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(email.subject)}&body=${encodeURIComponent(body)}`;
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
